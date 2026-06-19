@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section style="min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4rem 0; position: relative;">
+    <!-- Abstract Tech Background Elements -->
+    <div style="position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, rgba(15,23,42,0) 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;"></div>
+    <div style="position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, rgba(15,23,42,0) 70%); top: 20%; right: 10%; z-index: -1; pointer-events: none;"></div>
+
+    <div style="display: inline-block; padding: 0.5rem 1.2rem; background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 50px; margin-bottom: 2rem; color: #60A5FA; font-weight: 600; font-size: 0.9rem; letter-spacing: 0.05em; animation: slideDown 0.6s ease-out;">
+        <i class="fa-solid fa-sparkles"></i> The Next Generation of Data Intelligence
+    </div>
+
+    <h1 style="font-size: 4.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; max-width: 1000px; letter-spacing: -0.02em; animation: slideDown 0.8s ease-out;">
+        An Intelligent Data Sense-Making System 
+        <br>
+        <span style="background: var(--gradient); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Transforming Raw Tables into Actionable Knowledge.</span>
+    </h1>
+
+    <p style="font-size: 1.25rem; color: var(--text-secondary); max-width: 700px; margin-bottom: 3rem; line-height: 1.6; animation: slideDown 1s ease-out;">
+        Upload your raw data seamlessly and let our advanced AI models uncover deep insights, anomalies, and statistics entirely automatically. Stop crunching numbers—start making decisions.
+    </p>
+
+    <div style="display: flex; gap: 1.5rem; animation: slideDown 1.2s ease-out;">
+        {% if current_user.is_authenticated %}
+        <a href="/dashboard" class="btn-pill" style="margin-top: 0; font-size: 1.1rem; padding: 1.2rem 2.5rem; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);">
+            <i class="fa-solid fa-chart-line"></i> Go to Dashboard
+        </a>
+        {% else %}
+        <a href="/register" class="btn-pill" style="margin-top: 0; font-size: 1.1rem; padding: 1.2rem 2.5rem; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);">
+            <i class="fa-solid fa-rocket"></i> Get Started Free
+        </a>
+        <a href="/login" class="btn-pill" style="margin-top: 0; background: transparent; border: 1px solid var(--border); color: var(--text-primary); box-shadow: none;">
+            <i class="fa-solid fa-right-to-bracket"></i> Login to Account
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- UI Mockup/Graphic preview -->
+    <div style="margin-top: 5rem; width: 100%; max-width: 1100px; animation: slideDown 1.4s ease-out;">
+        <div class="glass-card" style="padding: 1rem; background: rgba(30, 41, 59, 0.4); border-color: rgba(255,255,255,0.05); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+            <div style="border-radius: var(--radius-md); overflow: hidden; position: relative; background: #0F172A; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 4rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; width: 100%;">
+                    <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 2rem; border: 1px solid rgba(255,255,255,0.05); text-align: left;">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Automated Stories</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">From static numbers to human-readable narratives instantly powered by LLMs.</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 2rem; border: 1px solid rgba(255,255,255,0.05); text-align: left;">
+                        <i class="fa-solid fa-chart-pie" style="font-size: 2rem; color: var(--purple); margin-bottom: 1rem;"></i>
+                        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Visual Analytics</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Beautiful, thread-safe distribution and correlation charts generated automatically.</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 2rem; border: 1px solid rgba(255,255,255,0.05); text-align: left;">
+                        <i class="fa-solid fa-shield-cat" style="font-size: 2rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+                        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Secure Handling</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Data is processed strictly locally and never persistently stored, ensuring privacy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

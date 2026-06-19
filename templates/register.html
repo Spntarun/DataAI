@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 4rem auto; animation: slideDown 0.6s ease-out;">
+    <div class="glass-card" style="padding: 3rem;">
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem; background: var(--gradient); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Create Account</h2>
+            <p style="color: var(--text-secondary);">Join the intelligent data sense-making ecosystem.</p>
+        </div>
+        
+        <form action="/register" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- Full Name -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Full Name</label>
+                    <input type="text" name="name" required style="width: 100%; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: white; outline: none; transition: all 0.3s;" placeholder="John Doe">
+                </div>
+                <!-- Username -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Username</label>
+                    <input type="text" name="username" required style="width: 100%; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: white; outline: none; transition: all 0.3s;" placeholder="johndoe123">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- Email -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Email Address (Gmail)</label>
+                    <input type="email" name="email" required style="width: 100%; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: white; outline: none; transition: all 0.3s;" placeholder="example@gmail.com">
+                </div>
+                <!-- Phone Number -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Phone Number</label>
+                    <input type="tel" name="phone" required style="width: 100%; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: white; outline: none; transition: all 0.3s;" placeholder="+1 234 567 8900">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- Gender -->
+                <div style="position: relative;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Gender</label>
+                    <select name="gender" required style="width: 100%; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: white; outline: none; transition: all 0.3s; cursor: pointer; appearance: none;">
+                        <option value="" disabled selected style="color: black;">Select Gender</option>
+                        <option value="Male" style="color: black;">Male</option>
+                        <option value="Female" style="color: black;">Female</option>
+                        <option value="Other" style="color: black;">Other</option>
+                        <option value="Prefer not to say" style="color: black;">Prefer not to say</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" style="position: absolute; right: 1rem; top: 2.8rem; color: var(--text-secondary); pointer-events: none;"></i>
+                </div>
+                <!-- Password -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Password</label>
+                    <input type="password" name="password" required style="width: 100%; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: white; outline: none; transition: all 0.3s;" placeholder="••••••••">
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div style="margin-bottom: 2.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Full Address</label>
+                <textarea name="address" required style="width: 100%; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: white; outline: none; transition: all 0.3s; resize: vertical; min-height: 80px;" placeholder="123 AI Boulevard, Tech City"></textarea>
+            </div>
+            
+            <button type="submit" class="btn-pill" style="width: 100%; justify-content: center; margin-top: 0; background: var(--gradient); font-size: 1.1rem; padding: 1.2rem;">
+                <i class="fa-solid fa-user-plus" style="margin-right: 8px;"></i> Create Account
+            </button>
+        </form>
+        
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center;">
+            <p style="font-size: 0.95rem; color: var(--text-secondary);">
+                Already have an account? <a href="/login" style="color: #60A5FA; text-decoration: none; font-weight: 600; margin-left: 5px;">Sign In <i class="fa-solid fa-arrow-right-to-bracket" style="font-size: 0.85em;"></i></a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Data Sense-Making System | Transforming Raw Tables into Actionable Knowledge</title>
+    <meta name="description" content="An Intelligent Data Sense-Making System for Transforming Raw Tables into Actionable Knowledge">
+    
+    <!-- CSS & Fonts -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2103/2103633.png">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand" onclick="window.location.href='/'" style="line-height: 1.2; font-size: 1rem; max-width: 400px; white-space: normal;">
+            <span style="background: var(--gradient); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">An Intelligent Data Sense-Making System</span><br>
+            <span class="tagline" style="margin-left: 0; color: var(--text-secondary); font-size: 0.7rem;">for Transforming Raw Tables into Actionable Knowledge</span>
+        </div>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+            <span style="color: var(--text-secondary); margin-right: 20px; font-size: 0.9rem;">
+                <i class="fa-solid fa-user-circle"></i> {{ current_user.username }}
+            </span>
+            <a href="/logout" style="color: var(--danger); text-decoration: none; font-weight: 600;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+            {% else %}
+            <a href="/login" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+                <i class="fa-solid fa-lock"></i> Login
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Flash Messages -->
+        <div class="alert-container">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-error">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Intelligent Data Sense-Making System. Transforming Data into Knowledge.</p>
+        <p style="margin-top: 5px; opacity: 0.6; font-size: 0.8rem;">
+            <i class="fa-solid fa-microchip"></i> Powered by Llama 4 Scout via Groq
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

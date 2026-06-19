@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="results-header" style="margin-bottom: 2rem;">
+    <div>
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">
+            Dashboard: <span style="font-family: 'Inter'; font-weight: 300; opacity: 0.8;">{{ metadata.filename }}</span>
+        </h1>
+        <div class="meta-info">
+            <div class="meta-item">
+                <span class="meta-label">Total Rows</span>
+                <span class="meta-value">{{ metadata.total_rows }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Columns</span>
+                <span class="meta-value">{{ metadata.columns }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Processing Time</span>
+                <span class="meta-value">{{ processing_time }}</span>
+            </div>
+            {% if metadata.sampled %}
+            <div class="meta-item">
+                <span class="meta-label">Status</span>
+                <span class="meta-value" style="color: var(--accent);">Sampled (100k)</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <a href="/download-report" class="btn-pill" style="margin-bottom: 0;">
+        <i class="fa-solid fa-file-pdf"></i> Download PDF Report
+    </a>
+</section>
+
+<p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+    <i class="fa-solid fa-bars-staggered"></i> Select a section below to expand and explore your data intelligence.
+</p>
+
+<div class="results-accordion-container" style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 4rem;">
+
+    <!-- Section 1 – AI Executive Summary -->
+    <details class="dashboard-accordion" open>
+        <summary class="accordion-header">
+            <h2 class="section-title" style="margin: 0; font-size: 1.4rem;">
+                <i class="fa-solid fa-robot" style="color: var(--primary);"></i> AI Executive Summary
+            </h2>
+            <i class="fa-solid fa-chevron-down accordion-icon"></i>
+        </summary>
+        <div class="accordion-content">
+            <div class="glass-card ai-summary-card" style="box-shadow: none; border-color: rgba(255,255,255,0.05); margin-top: 1rem;">
+                <p>{{ ai_summary.executive_summary }}</p>
+            </div>
+        </div>
+    </details>
+
+    <!-- Section 2 – Key Insights -->
+    <details class="dashboard-accordion">
+        <summary class="accordion-header">
+            <h2 class="section-title" style="margin: 0; font-size: 1.4rem;">
+                <i class="fa-solid fa-lightbulb" style="color: var(--accent);"></i> Key Data Insights
+            </h2>
+            <i class="fa-solid fa-chevron-down accordion-icon"></i>
+        </summary>
+        <div class="accordion-content">
+            <div class="insights-grid" style="margin-top: 1rem;">
+                {% for insight in ai_summary.key_insights %}
+                <div class="glass-card insight-card" style="box-shadow: none; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05);">
+                    <i class="fa-solid fa-check-to-slot insight-icon"></i>
+                    <p>{{ insight }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </details>
+
+    <!-- Section 3 – Data Quality -->
+    <details class="dashboard-accordion">
+        <summary class="accordion-header">
+            <h2 class="section-title" style="margin: 0; font-size: 1.4rem;">
+                 <i class="fa-solid fa-microscope" style="color: var(--secondary);"></i> Data Integrity Report
+            </h2>
+            <i class="fa-solid fa-chevron-down accordion-icon"></i>
+        </summary>
+        <div class="accordion-content">
+            <div class="glass-card quality-indicator" style="box-shadow: none; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05); margin-top: 1rem;">
+                {% set miss_pct = analysis.overall.missing_pct %}
+                <div class="quality-badge {% if miss_pct < 5 %}badge-green{% elif miss_pct < 15 %}badge-yellow{% else %}badge-red{% endif %}">
+                    Quality: {% if miss_pct < 5 %}Excellent{% elif miss_pct < 15 %}Fair{% else %}Poor{% endif %}
+                </div>
+                <div style="flex: 1;">
+                    <p style="color: var(--text-secondary); line-height: 1.4;">{{ ai_summary.data_quality_report }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Missing Values:</span><br>
+                    <span style="font-size: 1.5rem; font-weight: 700;">{{ analysis.overall.total_missing }}</span> ({{ "%.1f"|format(miss_pct) }}%)
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Section 4 – Column Analysis (Tabs) -->
+    <details class="dashboard-accordion">
+        <summary class="accordion-header">
+            <h2 class="section-title" style="margin: 0; font-size: 1.4rem;">
+                <i class="fa-solid fa-table-list" style="color: var(--purple);"></i> Deep Column Statistics
+            </h2>
+            <i class="fa-solid fa-chevron-down accordion-icon"></i>
+        </summary>
+        <div class="accordion-content">
+            <div class="tabs-header" style="margin-top: 1rem;">
+                {% if analysis.numeric %}<button class="tab-btn active" data-target="numeric">Numeric ({{ analysis.numeric|length }})</button>{% endif %}
+                {% if analysis.categorical %}<button class="tab-btn" data-target="categorical">Categorical ({{ analysis.categorical|length }})</button>{% endif %}
+                {% if analysis.datetime %}<button class="tab-btn" data-target="datetime">DateTime ({{ analysis.datetime|length }})</button>{% endif %}
+            </div>
+
+            <!-- Numeric Tabs -->
+            {% if analysis.numeric %}
+            <div id="tab-numeric" class="tab-content">
+                <div class="stats-grid">
+                    {% for col, stats in analysis.numeric.items() %}
+                    <div class="glass-card stat-group" style="box-shadow: none; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: var(--primary);">{{ col }}</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            {{ ai_summary.column_narratives.get(col, "Standard numerical data distribution.") }}
+                        </p>
+                        <div class="stat-item"><span class="stat-label">Mean</span><span class="stat-val">{{ "%.2f"|format(stats.mean) }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Median</span><span class="stat-val">{{ "%.2f"|format(stats.median) }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Min / Max</span><span class="stat-val">{{ "%.1f"|format(stats.min) }} / {{ "%.1f"|format(stats.max) }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Outliers</span><span class="stat-val" style="color: {% if stats.outlier_count > 0 %}var(--danger){% else %}var(--secondary){% endif %};">{{ stats.outlier_count }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Missing %</span><span class="stat-val">{{ "%.1f"|format(stats.missing_pct) }}%</span></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Categorical Tabs -->
+            {% if analysis.categorical %}
+            <div id="tab-categorical" class="tab-content" style="display: none;">
+                <div class="stats-grid">
+                    {% for col, stats in analysis.categorical.items() %}
+                    <div class="glass-card stat-group" style="box-shadow: none; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: var(--secondary);">{{ col }}</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            {{ ai_summary.column_narratives.get(col, "Categorical variables and frequencies.") }}
+                        </p>
+                        <div class="stat-item"><span class="stat-label">Uniques</span><span class="stat-val">{{ stats.unique_count }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Mode</span><span class="stat-val">{{ stats.mode }}</span></div>
+                        <div class="stat-item" style="border: none; flex-direction: column; align-items: flex-start;">
+                            <span class="stat-label" style="margin-bottom: 0.5rem;">Top Frequencies:</span>
+                            {% for top in stats.top_five[:3] %}
+                            <div style="width: 100%; display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 3px;">
+                                <span>{{ top.value }}</span><span>{{ top.count }} ({{ "%.1f"|format(top.pct) }}%)</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- DateTime Tabs -->
+            {% if analysis.datetime %}
+            <div id="tab-datetime" class="tab-content" style="display: none;">
+                <div class="stats-grid">
+                    {% for col, stats in analysis.datetime.items() %}
+                    <div class="glass-card stat-group" style="box-shadow: none; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: var(--accent);">{{ col }}</h3>
+                        <div class="stat-item"><span class="stat-label">Range Start</span><span class="stat-val">{{ stats.earliest }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Range End</span><span class="stat-val">{{ stats.latest }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Span (Days)</span><span class="stat-val">{{ stats.span_days }}</span></div>
+                        <div class="stat-item"><span class="stat-label">Top Month/Year</span><span class="stat-val">{{ stats.most_freq_month }}/{{ stats.most_freq_year }}</span></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </details>
+
+    <!-- Section 5 – Charts Gallery -->
+    <details class="dashboard-accordion">
+        <summary class="accordion-header">
+            <h2 class="section-title" style="margin: 0; font-size: 1.4rem;">
+                <i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Visualizations
+            </h2>
+            <i class="fa-solid fa-chevron-down accordion-icon"></i>
+        </summary>
+        <div class="accordion-content">
+            <div class="chart-gallery" style="margin-top: 1rem;">
+                {% for path in charts %}
+                <div class="glass-card chart-card" style="box-shadow: none; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05);">
+                    <img src="{{ url_for('static', filename=path) }}" alt="Chart">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </details>
+
+    <!-- Section 6 – Anomalies & Recommendations -->
+    <details class="dashboard-accordion">
+        <summary class="accordion-header">
+            <h2 class="section-title" style="margin: 0; font-size: 1.4rem;">
+                <i class="fa-solid fa-wand-sparkles" style="color: var(--secondary);"></i> Anomalies & Recommendations
+            </h2>
+            <i class="fa-solid fa-chevron-down accordion-icon"></i>
+        </summary>
+        <div class="accordion-content">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; margin-top: 1rem;">
+                <div>
+                    <h3 style="color: var(--danger); margin-bottom: 1rem; font-size: 1.2rem;">
+                        <i class="fa-solid fa-circle-exclamation"></i> Anomalies Identified
+                    </h3>
+                    <div class="glass-card" style="padding: 1.5rem; background: rgba(239, 68, 68, 0.05); border: none; box-shadow: none;">
+                        <ul style="padding-left: 1.2rem;">
+                            {% for anomaly in ai_summary.anomalies_detected %}
+                            <li style="margin-bottom: 10px; color: #FCA5A5;">{{ anomaly }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color: var(--secondary); margin-bottom: 1rem; font-size: 1.2rem;">
+                        <i class="fa-solid fa-check"></i> AI Recommendations
+                    </h3>
+                    <div class="glass-card" style="padding: 1.5rem; background: rgba(16, 185, 129, 0.05); border: none; box-shadow: none;">
+                        <ul style="padding-left: 1.2rem;">
+                            {% for rec in ai_summary.recommendations %}
+                            <li style="margin-bottom: 10px; color: #6EE7B7;">{{ rec }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Section 7 – Business Questions -->
+    <details class="dashboard-accordion">
+        <summary class="accordion-header">
+            <h2 class="section-title" style="margin: 0; font-size: 1.4rem;">
+                <i class="fa-solid fa-comment-dots" style="color: var(--accent);"></i> Sample Business Questions
+            </h2>
+            <i class="fa-solid fa-chevron-down accordion-icon"></i>
+        </summary>
+        <div class="accordion-content">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                {% for quest in ai_summary.business_questions %}
+                <div class="glass-card" style="padding: 1.2rem; border-left: 4px solid var(--accent); background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05); box-shadow: none;">
+                    <i class="fa-solid fa-quote-left" style="opacity: 0.3; margin-bottom: 10px; display: block;"></i>
+                    <p style="font-weight: 500; font-style: italic;">{{ quest }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </details>
+
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="/dashboard" class="btn-pill" style="background: var(--surface); box-shadow: none; border: 1px solid var(--border);">
+        <i class="fa-solid fa-rotate-left"></i> Analyze New Dataset
+    </a>
+</div>
+
+{% endblock %}
